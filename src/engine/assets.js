@@ -2,14 +2,14 @@
   const PK = (global.PetKingdom = global.PetKingdom || {});
 
   const ASSET_PATHS = {
-    tileset: "assets/tileset.png",
-    overworld: "assets/sprites_overworld.png",
-    bossPumpkin: "assets/boss_pumpkin.png",
-    bgGrass: "assets/battle_bg_grass.png",
-    bgHighland: "assets/battle_bg_highland.png",
-    bgDesert: "assets/battle_bg_desert.png",
-    bgLava: "assets/battle_bg_lava.png",
-    worldMapBg: "assets/world_map_bg.png",
+    tileset: "assets/tileset.png?v=20261208b",
+    overworld: "assets/sprites_overworld.png?v=20261208b",
+    bossPumpkin: "assets/boss_pumpkin.png?v=20261208b",
+    bgGrass: "assets/battle_bg_grass.png?v=20261208b",
+    bgHighland: "assets/battle_bg_highland.png?v=20261208b",
+    bgDesert: "assets/battle_bg_desert.png?v=20261208b",
+    bgLava: "assets/battle_bg_lava.png?v=20261208b",
+    worldMapBg: "assets/world_map_bg.png?v=20261208b",
   };
 
   class AssetManager {

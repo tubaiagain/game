@@ -22,6 +22,7 @@
     }
 
     async init() {
+      this.setupOrientationPrompt();
       await PK.assets.loadAll();
       try {
         this.state = PK.saveSystem.loadGame() || PK.saveSystem.createInitialState();
@@ -231,11 +232,17 @@
         this.modals.openBag();
       });
 
-      // Top-Right HUD: Map, Quests, Shop, Settings
+      // Top-Right HUD: Map, Pokedex, Quests, Shop, Settings
       document.getElementById("btn-hud-map").addEventListener("click", () => {
         if (this.mode !== "overworld" || this.transitioning) return;
         PK.audio.click();
         this.modals.openWorldMap();
+      });
+
+      document.getElementById("btn-hud-pokedex").addEventListener("click", () => {
+        if (this.mode !== "overworld" || this.transitioning) return;
+        PK.audio.click();
+        this.modals.openPokedex();
       });
 
       document.getElementById("btn-hud-quests").addEventListener("click", () => {
@@ -446,6 +453,10 @@
       if (x < 0 || y < 0 || x >= PK.MAP_DATA.width || y >= PK.MAP_DATA.height) return false;
       // 神行鸟（内测专属）：可飞跃地图内一切障碍！
       if (this.state.player.mounted && this.state.player.mountType === "god_bird") {
+        return true;
+      }
+      // 传送门 / 屋门格直接允许步入触发跳转
+      if ((PK.MAP_DATA.portals || []).some((pt) => pt.x === x && pt.y === y)) {
         return true;
       }
       const ch = PK.MAP_DATA.getTileAt(x, y);
@@ -803,6 +814,45 @@
       }
 
       requestAnimationFrame((t) => this.loop(t));
+    }
+
+    setupOrientationPrompt() {
+      const overlay = document.getElementById("rotate-prompt-overlay");
+      if (!overlay) return;
+
+      const mqPortrait = window.matchMedia ? window.matchMedia("(orientation: portrait)") : null;
+      const mqCoarse = window.matchMedia ? window.matchMedia("(pointer: coarse)") : null;
+
+      const update = () => {
+        const isMobileOrTablet =
+          (mqCoarse && mqCoarse.matches) ||
+          navigator.maxTouchPoints > 0 ||
+          /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+        const isPortrait = mqPortrait
+          ? mqPortrait.matches
+          : window.innerHeight > window.innerWidth;
+
+        if (isMobileOrTablet && isPortrait) {
+          overlay.classList.remove("hidden");
+        } else {
+          overlay.classList.add("hidden");
+        }
+      };
+
+      update();
+      window.addEventListener("resize", update);
+      window.addEventListener("orientationchange", () => {
+        update();
+        setTimeout(update, 120);
+      });
+      if (mqPortrait) {
+        if (mqPortrait.addEventListener) {
+          mqPortrait.addEventListener("change", update);
+        } else if (mqPortrait.addListener) {
+          mqPortrait.addListener(update);
+        }
+      }
     }
   }
 

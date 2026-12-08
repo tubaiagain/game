@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>宠物王国 · 复古像素冒险RPG</title>
-    <link rel="stylesheet" href="styles/main.css" />
+    <link rel="stylesheet" href="styles/main.css?v=20261208e" />
   </head>
   <body>
     <div id="app">
@@ -48,11 +48,15 @@
             </div>
           </div>
 
-          <!-- Top-Right Corner Icons: 地图 / 任务 / 商城 / 设置 -->
+          <!-- Top-Right Corner Icons: 地图 / 图鉴 / 任务 / 商城 / 设置 -->
           <div class="hud-corner hud-top-right">
             <button id="btn-hud-map" class="hud-icon-btn" title="区域地图">
               <span class="hud-ico">🗺️</span>
               <span class="hud-lbl">地图</span>
+            </button>
+            <button id="btn-hud-pokedex" class="hud-icon-btn" title="宠物图鉴">
+              <span class="hud-ico">📖</span>
+              <span class="hud-lbl">图鉴</span>
             </button>
             <button id="btn-hud-quests" class="hud-icon-btn" title="冒险任务">
               <span id="quest-alert-dot" class="alert-dot hidden"></span>
@@ -63,7 +67,7 @@
               <span class="hud-ico">🛒</span>
               <span class="hud-lbl">商城</span>
             </button>
-            <button id="btn-hud-settings" class="hud-icon-btn" title="系统设置（保存/图鉴/返回）">
+            <button id="btn-hud-settings" class="hud-icon-btn" title="系统设置（保存/返回）">
               <span class="hud-ico">⚙️</span>
               <span class="hud-lbl">设置</span>
             </button>
@@ -209,24 +213,37 @@
       </div>
     </div>
 
+    <!-- Portrait Orientation Prompt (Mobile/Tablet) -->
+    <div id="rotate-prompt-overlay" class="rotate-prompt-overlay hidden" role="dialog" aria-live="polite">
+      <div class="rotate-prompt-card">
+        <div class="rotate-phone-anim" aria-hidden="true">
+          <div class="rotate-phone-body">
+            <div class="rotate-phone-screen"></div>
+          </div>
+        </div>
+        <div class="rotate-prompt-title">请旋转屏幕至横屏游玩</div>
+        <div class="rotate-prompt-sub">检测到当前为竖屏模式，横屏后提示将自动消失</div>
+      </div>
+    </div>
+
     <!-- Ordered scripts: works cleanly on both file:// and http:// -->
-    <script defer src="src/data/elements.js"></script>
-    <script defer src="src/data/skills.js"></script>
-    <script defer src="src/data/items.js"></script>
-    <script defer src="src/data/pets.js"></script>
-    <script defer src="src/data/worldScenes.js"></script>
-    <script defer src="src/data/mapData.js"></script>
+    <script defer src="src/data/elements.js?v=20261208b"></script>
+    <script defer src="src/data/skills.js?v=20261208b"></script>
+    <script defer src="src/data/items.js?v=20261208b"></script>
+    <script defer src="src/data/pets.js?v=20261208b"></script>
+    <script defer src="src/data/worldScenes.js?v=20261208b"></script>
+    <script defer src="src/data/mapData.js?v=20261208b"></script>
 
-    <script defer src="src/engine/audio.js"></script>
-    <script defer src="src/engine/assets.js"></script>
-    <script defer src="src/engine/petSystem.js"></script>
-    <script defer src="src/engine/battleEngine.js"></script>
-    <script defer src="src/engine/saveSystem.js"></script>
+    <script defer src="src/engine/audio.js?v=20261208b"></script>
+    <script defer src="src/engine/assets.js?v=20261208b"></script>
+    <script defer src="src/engine/petSystem.js?v=20261208b"></script>
+    <script defer src="src/engine/battleEngine.js?v=20261208b"></script>
+    <script defer src="src/engine/saveSystem.js?v=20261208b"></script>
 
-    <script defer src="src/ui/overworldRenderer.js"></script>
-    <script defer src="src/ui/battleView.js"></script>
-    <script defer src="src/ui/petPanel.js"></script>
-    <script defer src="src/ui/modals.js"></script>
-    <script defer src="src/ui/main.js"></script>
+    <script defer src="src/ui/overworldRenderer.js?v=20261208c"></script>
+    <script defer src="src/ui/battleView.js?v=20261208c"></script>
+    <script defer src="src/ui/petPanel.js?v=20261208c"></script>
+    <script defer src="src/ui/modals.js?v=20261208d"></script>
+    <script defer src="src/ui/main.js?v=20261208e"></script>
   </body>
 </html>

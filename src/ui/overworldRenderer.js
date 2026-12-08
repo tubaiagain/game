@@ -411,6 +411,45 @@
             case "l":
               this.drawTileCell(ctx, 1, 11, dx, dy);
               break;
+            case "_":
+              this.drawTileCell(ctx, 0, 12, dx, dy);
+              break;
+            case "+":
+              this.drawTileCell(ctx, 1, 12, dx, dy);
+              break;
+            case "#":
+              this.drawTileCell(ctx, 2, 12, dx, dy);
+              break;
+            case '"':
+              this.drawTileCell(ctx, 3, 12, dx, dy);
+              break;
+            case "'":
+              this.drawTileCell(ctx, 4, 12, dx, dy);
+              break;
+            case "(":
+              this.drawTileCell(ctx, 5, 12, dx, dy);
+              break;
+            case ")":
+              this.drawTileCell(ctx, 6, 12, dx, dy);
+              break;
+            case "[":
+              this.drawTileCell(ctx, 7, 12, dx, dy);
+              break;
+            case "]":
+              this.drawTileCell(ctx, 0, 13, dx, dy);
+              break;
+            case "{":
+              this.drawTileCell(ctx, 1, 13, dx, dy);
+              break;
+            case "}":
+              this.drawTileCell(ctx, 2, 13, dx, dy);
+              break;
+            case ";":
+              this.drawTileCell(ctx, 3, 13, dx, dy);
+              break;
+            case "!":
+              this.drawTileCell(ctx, 4, 13, dx, dy);
+              break;
             default:
               this.drawTileCell(ctx, 0, 0, dx, dy);
           }
@@ -434,6 +473,7 @@
           });
         } else if (obj.type === "chest") {
           const opened = state.openedChests.includes(obj.id);
+          const isIndoorBlue = obj.chestStyle === "indoor_blue";
           const isMetalBlue = obj.chestStyle === "metal_blue";
           const isBlue = obj.chestStyle === "blue";
           entities.push({
@@ -441,7 +481,9 @@
             draw: () => {
               const dx = obj.x * TILE - this.camX;
               const dy = obj.y * TILE - this.camY;
-              if (isMetalBlue) {
+              if (isIndoorBlue) {
+                this.drawTileCell(ctx, opened ? 6 : 5, 13, dx, dy);
+              } else if (isMetalBlue) {
                 this.drawTileCell(ctx, opened ? 6 : 5, 7, dx, dy);
               } else if (isBlue) {
                 this.drawTileCell(ctx, 7, opened ? 5 : 4, dx, dy);
@@ -531,10 +573,17 @@
       entities.sort((a, b) => a.y - b.y);
       entities.forEach((ent) => ent.draw());
 
-      // 2b. Red Directional Portal Arrows
+      // 2b. Red Directional Portal Arrows & House Door Signs
       const pulse = Math.round(Math.sin(timeMs / 220) * 2);
       PK.MAP_DATA.portals.forEach((pt) => {
-        if (pt.arrowDir === "door") return;
+        if (pt.arrowDir === "door") {
+          if (pt.targetScene === "mayor_house") {
+            const dx = pt.x * TILE - this.camX + 16;
+            const dy = pt.y * TILE - this.camY - 6;
+            this.drawFloatingTag(ctx, dx, dy, "村长家", "#ffe878");
+          }
+          return;
+        }
         const dx = pt.x * TILE - this.camX + 16;
         const dy = pt.y * TILE - this.camY + 16;
         const ox = pt.arrowDir === "right" ? pulse : pt.arrowDir === "left" ? -pulse : 0;

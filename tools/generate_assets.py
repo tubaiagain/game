@@ -158,7 +158,7 @@ def h_noise(x, y, seed=17):
 # 1. TILESET (32x32 tiles, 8 cols x 4 rows = 256x128)
 # ---------------------------------------------------------------------------
 def build_tileset():
-    ts = PixelCanvas(256, 384)
+    ts = PixelCanvas(256, 448)
 
     def draw_grass_base(tx, ty, variant=0):
         ox, oy = tx * 32, ty * 32
@@ -1044,6 +1044,176 @@ def build_tileset():
     for cx, cy in [(10, 11), (21, 11), (10, 22), (21, 22), (16, 16)]:
         ts.ellipse(ox + cx, oy + cy, 6, 5, "#874b1a")
         ts.ellipse(ox + cx - 1, oy + cy - 1, 4, 3, "#c47427")
+
+    # -----------------------------------------------------------------------
+    # Row 12-13: Indoor Mayor House (村长家室内素材)
+    # -----------------------------------------------------------------------
+    # (0,12) Black indoor void
+    ts.rect(0, 12 * 32, 32, 32, "#07060b")
+
+    # (1,12) Warm Golden-Ochre Indoor Floor
+    ox, oy = 32, 12 * 32
+    for y in range(32):
+        for x in range(32):
+            c = "#f2bf49" if (x + y) % 8 else "#e3ae39"
+            if x % 16 == 0 or y % 16 == 0:
+                c = "#d69c29"
+            ts.set(ox + x, oy + y, c)
+
+    # (2,12) Orange-Red Bedroom Rug
+    ox, oy = 64, 12 * 32
+    for y in range(32):
+        for x in range(32):
+            c = "#cf501d"
+            if (x == 2 or x == 29 or y == 2 or y == 29):
+                c = "#f5d793"
+            elif (x + y) % 12 == 0:
+                c = "#de5e28"
+            ts.set(ox + x, oy + y, c)
+
+    # (3,12) Indoor Wall with Window & Pink Curtains
+    ox, oy = 96, 12 * 32
+    ts.rect(ox, oy, 32, 32, "#fff5db")
+    ts.rect(ox, oy, 32, 4, "#e0a534")
+    ts.rect(ox, oy + 28, 32, 4, "#c98b24")
+    ts.rect(ox + 8, oy + 7, 16, 16, "#75471e")
+    ts.rect(ox + 10, oy + 9, 12, 12, "#fff9cc")
+    ts.rect(ox + 15, oy + 9, 2, 12, "#75471e")
+    ts.rect(ox + 10, oy + 14, 12, 2, "#75471e")
+    ts.rect(ox + 6, oy + 7, 4, 17, "#d948a8")
+    ts.rect(ox + 22, oy + 7, 4, 17, "#d948a8")
+
+    # (4,12) Indoor Plain Cream-Gold Wall
+    ox, oy = 128, 12 * 32
+    ts.rect(ox, oy, 32, 32, "#fff5db")
+    ts.rect(ox, oy, 32, 4, "#e0a534")
+    ts.rect(ox, oy + 28, 32, 4, "#c98b24")
+
+    # (5,12) Sky-Blue Bed on Rug/Floor
+    ox, oy = 160, 12 * 32
+    for y in range(32):
+        for x in range(32):
+            ts.set(ox + x, oy + y, ts.get(64 + x, 12 * 32 + y))
+    bd = PixelCanvas(32, 32)
+    bd.rect(5, 3, 22, 26, "#8c5224")
+    bd.rect(7, 5, 18, 6, "#ffffff")  # pillow
+    bd.rect(7, 11, 18, 16, "#73c2ff")  # blue blanket
+    bd.rect(7, 11, 18, 3, "#bde4ff")
+    bd.add_outline("#29160a")
+    ts.blit(bd, ox, oy)
+
+    # (6,12) Bookshelf
+    ox, oy = 192, 12 * 32
+    for y in range(32):
+        for x in range(32):
+            ts.set(ox + x, oy + y, ts.get(32 + x, 12 * 32 + y))
+    bk = PixelCanvas(32, 32)
+    bk.rect(4, 3, 24, 26, "#8a5222")
+    bk.rect(6, 6, 20, 8, "#382010")
+    bk.rect(6, 17, 20, 8, "#382010")
+    for bx, col in [(7, "#ff595e"), (11, "#ffca3a"), (15, "#8ac926"), (19, "#1982c4"), (23, "#6a4c93")]:
+        bk.rect(bx, 7, 3, 7, col)
+        bk.rect(bx, 18, 3, 7, col)
+    bk.add_outline("#241308")
+    ts.blit(bk, ox, oy)
+
+    # (7,12) Indoor Potted Green Plant
+    ox, oy = 224, 12 * 32
+    for y in range(32):
+        for x in range(32):
+            ts.set(ox + x, oy + y, ts.get(32 + x, 12 * 32 + y))
+    pp = PixelCanvas(32, 32)
+    pp.rect(11, 19, 10, 9, "#b86b35")
+    pp.rect(10, 17, 12, 3, "#d48448")
+    pp.ellipse(16, 12, 8, 6, "#2c8a3d")
+    pp.ellipse(15, 10, 5, 4, "#61cf6a")
+    pp.add_outline("#1a2b18")
+    ts.blit(pp, ox, oy)
+
+    # (0,13) Grandfather Clock
+    ox, oy = 0, 13 * 32
+    for y in range(32):
+        for x in range(32):
+            ts.set(ox + x, oy + y, ts.get(32 + x, 12 * 32 + y))
+    cl = PixelCanvas(32, 32)
+    cl.rect(8, 2, 16, 28, "#8c4f20")
+    cl.rect(10, 4, 12, 24, "#b86b30")
+    cl.ellipse(16, 10, 5, 5, "#ffffff")
+    cl.line(16, 10, 16, 7, "#1e1526")
+    cl.line(16, 10, 19, 10, "#1e1526")
+    cl.rect(14, 18, 4, 7, "#ffd43b")
+    cl.add_outline("#241308")
+    ts.blit(cl, ox, oy)
+
+    # (1,13) Study Desk with Red Book
+    ox, oy = 32, 13 * 32
+    for y in range(32):
+        for x in range(32):
+            ts.set(ox + x, oy + y, ts.get(32 + x, 12 * 32 + y))
+    dk = PixelCanvas(32, 32)
+    dk.rect(4, 7, 24, 18, "#fff2c2")
+    dk.rect(6, 24, 4, 5, "#9c602a")
+    dk.rect(22, 24, 4, 5, "#9c602a")
+    dk.rect(9, 10, 7, 6, "#d93636")
+    dk.rect(19, 12, 5, 5, "#80c8ff")
+    dk.add_outline("#2b190b")
+    ts.blit(dk, ox, oy)
+
+    # (2,13) Purple Dining Table
+    ox, oy = 64, 13 * 32
+    for y in range(32):
+        for x in range(32):
+            ts.set(ox + x, oy + y, ts.get(32 + x, 12 * 32 + y))
+    tb = PixelCanvas(32, 32)
+    tb.rect(4, 7, 24, 18, "#8847c9")
+    tb.rect(6, 9, 20, 14, "#a866e8")
+    tb.ellipse(16, 14, 4, 4, "#5cd66b")
+    tb.set(15, 13, "#ffffff")
+    tb.add_outline("#241138")
+    ts.blit(tb, ox, oy)
+
+    # (3,13) Nightstand with Pink Vase
+    ox, oy = 96, 13 * 32
+    for y in range(32):
+        for x in range(32):
+            ts.set(ox + x, oy + y, ts.get(32 + x, 12 * 32 + y))
+    ns = PixelCanvas(32, 32)
+    ns.rect(8, 14, 16, 14, "#a8652d")
+    ns.ellipse(16, 10, 5, 5, "#ff78c8")
+    ns.rect(14, 4, 4, 3, "#ffbae3")
+    ns.add_outline("#29160a")
+    ts.blit(ns, ox, oy)
+
+    # (4,13) Indoor Exit Doormat
+    ox, oy = 128, 13 * 32
+    for y in range(32):
+        for x in range(32):
+            ts.set(ox + x, oy + y, ts.get(32 + x, 12 * 32 + y))
+    ts.rect(ox + 4, oy + 8, 24, 18, "#b83b3b")
+    ts.rect(ox + 6, oy + 10, 20, 14, "#e05858")
+
+    # (5,13) & (6,13) Blue Chest on Indoor Rug (closed & open)
+    for opened, col in [(False, 5), (True, 6)]:
+        ox, oy = col * 32, 13 * 32
+        for y in range(32):
+            for x in range(32):
+                ts.set(ox + x, oy + y, ts.get(64 + x, 12 * 32 + y))
+        bc = PixelCanvas(32, 32)
+        if not opened:
+            bc.rect(6, 11, 20, 15, "#235da8")
+            bc.rect(7, 12, 18, 6, "#3b87e0")
+            bc.rect(8, 11, 3, 15, "#d8e4f2")
+            bc.rect(21, 11, 3, 15, "#d8e4f2")
+            bc.rect(14, 16, 4, 5, "#ffe46b")
+        else:
+            bc.rect(6, 6, 20, 7, "#1e4b8a")
+            bc.rect(7, 13, 18, 5, "#111b2b")
+            bc.rect(11, 14, 10, 3, "#ffe46b")
+            bc.rect(6, 17, 20, 9, "#235da8")
+            bc.rect(8, 17, 3, 9, "#d8e4f2")
+            bc.rect(21, 17, 3, 9, "#d8e4f2")
+        bc.add_outline("#121d2e")
+        ts.blit(bc, ox, oy)
 
     ts.save_png(os.path.join(ASSETS_DIR, "tileset.png"))
     return ts

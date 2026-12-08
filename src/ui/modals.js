@@ -717,17 +717,25 @@
               <span>📍 ${targetScene.name}${isPlayerHere ? "（当前所在）" : ""} · ${targetScene.levelRange || ""}</span>
             </div>
             <div class="local-map-head-right">
-              ${
-                !isPlayerHere
-                  ? `<button id="btn-warp-scene" class="retro-btn small">🚀 传送前往</button>`
-                  : ""
-              }
               <button class="modal-close" data-close-modal="1">✕</button>
             </div>
           </div>
           <div class="map-modal-body">
             <div class="local-summary">${targetScene.summary || ""}${wildHabHint ? `<br><span style="color:#1b7a36;">${wildHabHint}</span>` : ""}</div>
-            <canvas id="world-minimap-canvas" width="504" height="360"></canvas>
+            <div class="local-map-stage">
+              <canvas id="world-minimap-canvas" width="504" height="360"></canvas>
+              ${
+                !isPlayerHere
+                  ? `<div class="local-map-side-actions">
+                      <button id="btn-warp-scene" class="retro-btn map-warp-btn">
+                        <span class="map-warp-ico">🚀</span>
+                        <span class="map-warp-title">传送前往</span>
+                        <span class="map-warp-sub">立即直达该区域</span>
+                      </button>
+                    </div>`
+                  : ""
+              }
+            </div>
             <div class="map-legend">
               ${isPlayerHere ? '<span><i style="background:#ff2e4d"></i> 当前位置</span>' : ""}
               <span><i style="background:#ff9800"></i> 场景跳转入口</span>
@@ -847,6 +855,19 @@
         "$": [7, 10],
         "%": [0, 11],
         l: [1, 11],
+        _: [0, 12],
+        "+": [1, 12],
+        "#": [2, 12],
+        '"': [3, 12],
+        "'": [4, 12],
+        "(": [5, 12],
+        ")": [6, 12],
+        "[": [7, 12],
+        "]": [0, 13],
+        "{": [1, 13],
+        "}": [2, 13],
+        ";": [3, 13],
+        "!": [4, 13],
       };
 
       for (let y = 0; y < sc.rows.length; y++) {
@@ -913,7 +934,6 @@
         </div>
         <div class="settings-list">
           <button class="retro-btn big-menu" id="set-save-btn">💾 保存进度</button>
-          <button class="retro-btn big-menu" id="set-dex-btn">📖 宠物图鉴</button>
           <button class="retro-btn big-menu" id="set-mute-btn">
             ${state.settings.muted ? "🔇 音效：已关闭（点击开启）" : "🔊 音效：已开启（点击静音）"}
           </button>
@@ -927,11 +947,6 @@
         PK.audio.click();
         const ok = PK.saveSystem.saveGame(state);
         this.app.showToast(ok ? "✅ 游戏进度已保存！" : "保存失败，请检查浏览器存储权限");
-      });
-
-      document.getElementById("set-dex-btn").addEventListener("click", () => {
-        PK.audio.click();
-        this.openPokedex();
       });
 
       document.getElementById("set-mute-btn").addEventListener("click", () => {
