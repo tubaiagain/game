@@ -212,7 +212,9 @@ body {
 }
 
 .hud-top-left {
-  top: max(8px, env(safe-area-inset-top));
+  top: 10px;
+  top: max(10px, env(safe-area-inset-top));
+  left: 10px;
   left: max(12px, env(safe-area-inset-left));
   align-items: flex-start;
 }
@@ -417,6 +419,7 @@ body {
 .hud-top-center {
   position: absolute;
   top: 10px;
+  top: max(10px, env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
@@ -434,12 +437,16 @@ body {
 }
 
 .hud-top-right {
-  top: max(8px, env(safe-area-inset-top));
+  top: 10px;
+  top: max(10px, env(safe-area-inset-top));
+  right: 10px;
   right: max(12px, env(safe-area-inset-right));
 }
 
 .hud-bottom-right {
+  right: 14px;
   right: max(12px, env(safe-area-inset-right));
+  bottom: 14px;
   bottom: max(8px, env(safe-area-inset-bottom));
   flex-direction: column;
   align-items: flex-end;
@@ -575,7 +582,9 @@ body {
 
 /* Bottom-Left 4-Way D-Pad */
 .hud-bottom-left {
+  left: 14px;
   left: max(12px, env(safe-area-inset-left));
+  bottom: 14px;
   bottom: max(8px, env(safe-area-inset-bottom));
 }
 
@@ -1612,6 +1621,7 @@ body {
   position: absolute;
   left: 14%;
   right: 14%;
+  bottom: 18px;
   bottom: max(12px, env(safe-area-inset-bottom));
   z-index: 40;
   background: linear-gradient(180deg, #fffaf0 0%, #f5e6c4 100%);
