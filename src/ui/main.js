@@ -750,54 +750,23 @@
     }
 
     setupShellAspect() {
-      const appEl = document.getElementById("app");
       const shell = document.querySelector(".game-shell");
-      const stage = document.querySelector(".game-stage");
-      if (!appEl || !shell || !stage) return;
-
-      const BASE_W = 1140;
-      const BASE_H = 684;
-      const TARGET_RATIO = BASE_W / BASE_H;
-      const border = 8; // 4px border on each side
-      const mqCoarse = window.matchMedia ? window.matchMedia("(pointer: coarse)") : null;
-
-      const sync = () => {
-        const isMobileOrTablet =
-          (mqCoarse && mqCoarse.matches) ||
-          navigator.maxTouchPoints > 0 ||
-          /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        document.body.classList.toggle("mobile-ui", Boolean(isMobileOrTablet));
-
-        const cs = getComputedStyle(appEl);
-        const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-        const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-        const maxInnerW = Math.max(240, appEl.clientWidth - padX - border);
-        const maxInnerH = Math.max(180, appEl.clientHeight - padY - border);
-
-        let innerW = Math.min(BASE_W, maxInnerW);
-        let innerH = innerW / TARGET_RATIO;
-        if (innerH > Math.min(BASE_H, maxInnerH)) {
-          innerH = Math.min(BASE_H, maxInnerH);
-          innerW = innerH * TARGET_RATIO;
-        }
-        shell.style.width = `${Math.floor(innerW) + border}px`;
-        shell.style.height = `${Math.floor(innerH) + border}px`;
-        const scale = shell.clientWidth / BASE_W;
-        stage.style.transform = `scale(${scale})`;
-
-        const vpText = `| 窗口 ${window.innerWidth}×${window.innerHeight} · 画面 ${shell.clientWidth}×${shell.clientHeight} (${scale.toFixed(2)}x)`;
+      const updateReadout = () => {
+        const w = shell ? shell.clientWidth : window.innerWidth;
+        const h = shell ? shell.clientHeight : window.innerHeight;
+        const vpText = `| 窗口 ${window.innerWidth}×${window.innerHeight} · 画面 ${w}×${h}`;
         const hudVp = document.getElementById("hud-viewport-size");
         if (hudVp) hudVp.textContent = vpText;
         const setVp = document.getElementById("settings-viewport-info");
-        if (setVp) setVp.textContent = `📐 窗口：${window.innerWidth}×${window.innerHeight} · 画面：${shell.clientWidth}×${shell.clientHeight}（${scale.toFixed(2)}x）`;
+        if (setVp) setVp.textContent = `📐 窗口：${window.innerWidth}×${window.innerHeight} · 画面：${w}×${h}`;
       };
 
-      sync();
-      window.addEventListener("resize", sync);
+      updateReadout();
+      window.addEventListener("resize", updateReadout);
       window.addEventListener("orientationchange", () => {
-        sync();
-        setTimeout(sync, 120);
-        setTimeout(sync, 350);
+        updateReadout();
+        setTimeout(updateReadout, 120);
+        setTimeout(updateReadout, 350);
       });
     }
 

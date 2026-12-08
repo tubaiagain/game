@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
     <title>宠物王国：xx</title>
-    <link rel="stylesheet" href="styles/main.css?v=20261208p" />
+    <link rel="stylesheet" href="styles/main.css?v=20261208s" />
   </head>
   <body>
     <div id="app">
@@ -78,7 +78,7 @@
           </div>
 
           <!-- Bottom-Left: Fixed D-Pad -->
-          <div class="hud-corner hud-bottom-left">
+          <div class="hud-corner hud-bottom-left virtual-controls">
             <div id="resting-dpad" class="dpad" aria-label="方向轮盘">
               <button class="dpad-btn up" data-dpad-dir="up" aria-label="上">▲</button>
               <button class="dpad-btn left" data-dpad-dir="left" aria-label="左">◀</button>
@@ -102,7 +102,7 @@
           </div>
 
           <!-- Subtle bottom hint -->
-          <div class="controls-tip">WASD 移动 · 空格/点击 交互路牌/宝箱/NPC · 踩深色灌木草丛遇敌 <span id="hud-viewport-size"></span></div>
+          <div class="controls-tip keyboard-hint">WASD 移动 · 空格/点击 交互路牌/宝箱/NPC · 踩深色灌木草丛遇敌 <span id="hud-viewport-size"></span></div>
         </section>
 
         <!-- 2. TURN-BASED 3-COLUMN BATTLE SCREEN -->
@@ -238,10 +238,10 @@
     <script defer src="src/engine/battleEngine.js?v=20261208i"></script>
     <script defer src="src/engine/saveSystem.js?v=20261208i"></script>
 
-    <script defer src="src/ui/overworldRenderer.js?v=20261208i"></script>
+    <script defer src="src/ui/overworldRenderer.js?v=20261208s"></script>
     <script defer src="src/ui/battleView.js?v=20261208i"></script>
     <script defer src="src/ui/petPanel.js?v=20261208i"></script>
-    <script defer src="src/ui/modals.js?v=20261208r"></script>
-    <script defer src="src/ui/main.js?v=20261208r"></script>
+    <script defer src="src/ui/modals.js?v=20261208s"></script>
+    <script defer src="src/ui/main.js?v=20261208s"></script>
   </body>
 </html>

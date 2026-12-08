@@ -928,7 +928,6 @@
     openSettings() {
       const state = this.app.state;
       const shell = document.querySelector(".game-shell");
-      const scaleStr = shell ? (shell.clientWidth / 1140).toFixed(2) : "1.00";
       const shellStr = shell ? `${shell.clientWidth}×${shell.clientHeight}` : "-";
       this.open(`
         <div class="modal-head">
@@ -936,7 +935,7 @@
           <button class="modal-close" data-close-modal="1">✕</button>
         </div>
         <div class="settings-list">
-          <div id="settings-viewport-info" class="element-cycle-tip" style="text-align:center;">📐 窗口：${window.innerWidth}×${window.innerHeight} · 画面：${shellStr}（${scaleStr}x）</div>
+          <div id="settings-viewport-info" class="element-cycle-tip" style="text-align:center;">📐 窗口：${window.innerWidth}×${window.innerHeight} · 画面：${shellStr}</div>
           <button class="retro-btn big-menu" id="set-save-btn">💾 保存进度</button>
           <button class="retro-btn big-menu" id="set-mute-btn">
             ${state.settings.muted ? "🔇 音效：已关闭（点击开启）" : "🔊 音效：已开启（点击静音）"}

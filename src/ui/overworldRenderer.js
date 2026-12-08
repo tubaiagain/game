@@ -665,8 +665,21 @@
 
     screenToTile(clientX, clientY) {
       const rect = this.canvas.getBoundingClientRect();
-      const vx = ((clientX - rect.left) / rect.width) * VIEW_W;
-      const vy = ((clientY - rect.top) / rect.height) * VIEW_H;
+      const canvasRatio = VIEW_W / VIEW_H;
+      const boxRatio = rect.width / rect.height;
+      let drawW = rect.width;
+      let drawH = rect.height;
+      let offsetX = 0;
+      let offsetY = 0;
+      if (boxRatio > canvasRatio) {
+        drawW = rect.height * canvasRatio;
+        offsetX = (rect.width - drawW) / 2;
+      } else if (boxRatio < canvasRatio) {
+        drawH = rect.width / canvasRatio;
+        offsetY = (rect.height - drawH) / 2;
+      }
+      const vx = ((clientX - rect.left - offsetX) / drawW) * VIEW_W;
+      const vy = ((clientY - rect.top - offsetY) / drawH) * VIEW_H;
       return {
         x: Math.floor((vx + this.camX) / TILE),
         y: Math.floor((vy + this.camY) / TILE),

@@ -1,7 +1,8 @@
-/* 1. Prevent mobile browsers (Safari/Quark) from auto-inflating fonts on landscape rotation */
+/* 1. 防止移动端横屏时浏览器擅自放大字体 + rem 随短边动态缩放 */
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  font-size: clamp(12px, 2.6vmin, 18px);
 }
 
 :root {
@@ -14,25 +15,16 @@ html {
   --panel-dark: #251f33;
   --gold: #ffd43b;
 
-  /* Global font-size tokens (Desktop default) */
-  --font-title: 22px;
-  --font-btn: 16px;
-  --font-dialog: 16px;
-  --font-list: 14px;
-  --font-hud: 13px;
-  --font-badge: 11px;
-}
-
-/* Mobile landscape responsive font tokens */
-@media screen and (max-height: 500px) and (orientation: landscape) {
-  :root {
-    --font-title: clamp(16px, 4.5vh, 22px);
-    --font-btn: clamp(13px, 3.8vh, 16px);
-    --font-dialog: clamp(13px, 3.6vh, 15px);
-    --font-list: clamp(12px, 3.3vh, 14px);
-    --font-hud: clamp(11px, 3vh, 13px);
-    --font-badge: 10px;
-  }
+  /* 统一 rem 字体与间距变量 */
+  --font-title: 1.35rem;
+  --font-btn: 1rem;
+  --font-body: 0.95rem;
+  --font-dialog: var(--font-body);
+  --font-list: 0.9rem;
+  --font-hud: 0.85rem;
+  --font-badge: 0.72rem;
+  --gap-sm: 0.5rem;
+  --gap-md: 1rem;
 }
 
 .modal-title { font-size: var(--font-title); font-weight: 700; }
@@ -74,34 +66,32 @@ body {
 }
 
 #app {
-  width: 100%;
-  height: 100%;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: var(--gap-sm);
+  overflow: hidden;
 }
 
 .game-shell {
   position: relative;
   width: min(1140px, 100%);
-  aspect-ratio: 640 / 384;
-  max-width: 100%;
-  max-height: 100%;
+  height: min(684px, 100%);
   background: #1a1626;
   border: 4px solid #3c3252;
-  border-radius: 14px;
+  border-radius: 0.75rem;
   box-shadow: 0 22px 55px rgba(0, 0, 0, 0.72), inset 0 0 0 2px #0f0c18;
   overflow: hidden;
 }
 
 .game-stage {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1140px;
-  height: 684px;
-  transform-origin: top left;
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 .screen {
@@ -165,8 +155,8 @@ body {
 }
 
 .hud-top-left {
-  top: 10px;
-  left: 10px;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
   align-items: flex-start;
 }
 
@@ -387,13 +377,13 @@ body {
 }
 
 .hud-top-right {
-  top: 10px;
-  right: 10px;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
 }
 
 .hud-bottom-right {
-  right: 14px;
-  bottom: 14px;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
   flex-direction: column;
   align-items: flex-end;
 }
@@ -528,8 +518,8 @@ body {
 
 /* Bottom-Left 4-Way D-Pad */
 .hud-bottom-left {
-  left: 14px;
-  bottom: 14px;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(8px, env(safe-area-inset-bottom));
 }
 
 .dpad {
@@ -1565,12 +1555,13 @@ body {
   position: absolute;
   left: 14%;
   right: 14%;
-  bottom: 18px;
+  bottom: max(12px, env(safe-area-inset-bottom));
   z-index: 40;
   background: linear-gradient(180deg, #fffaf0 0%, #f5e6c4 100%);
   border: 3.5px solid #2b1d12;
-  border-radius: 12px;
-  padding: 12px 16px;
+  border-radius: 0.5rem;
+  padding: var(--gap-md);
+  font-size: var(--font-body);
   box-shadow: 0 6px 0 #2b1d12, 0 12px 28px rgba(0, 0, 0, 0.55);
 }
 
@@ -2701,4 +2692,42 @@ body {
   text-decoration: underline;
   cursor: pointer;
   padding: 2px 6px;
+}
+
+/* 1. 移动端 / 触屏设备专属（手指操作：无悬停、点击精度低） */
+@media (hover: none) and (pointer: coarse) {
+  #app {
+    padding: 0;
+  }
+  .game-shell {
+    width: 100%;
+    height: 100%;
+    border-width: 0;
+    border-radius: 0;
+  }
+  .virtual-controls {
+    display: flex;
+  }
+  .keyboard-hint {
+    display: none;
+  }
+  .menu-btn,
+  .retro-btn,
+  .hud-icon-btn {
+    min-height: 36px;
+    min-width: 44px;
+  }
+}
+
+/* 2. 桌面端专属（鼠标操作：支持悬停、精度高） */
+@media (hover: hover) and (pointer: fine) {
+  .virtual-controls {
+    display: none;
+  }
+  .menu-btn:hover,
+  .hud-icon-btn:hover,
+  .retro-btn:hover:not(:disabled) {
+    filter: brightness(1.15);
+    cursor: pointer;
+  }
 }
