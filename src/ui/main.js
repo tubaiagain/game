@@ -48,6 +48,11 @@
     }
 
     bindInputs() {
+      // Prevent mobile long-press browser context menu, text/icon selection, and image dragging
+      window.addEventListener("contextmenu", (e) => e.preventDefault());
+      window.addEventListener("selectstart", (e) => e.preventDefault());
+      window.addEventListener("dragstart", (e) => e.preventDefault());
+
       // Keyboard: WASD + Arrows + Space/Enter/E interact
       const keyDirMap = {
         KeyW: "up",
