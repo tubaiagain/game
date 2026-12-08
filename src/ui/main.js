@@ -748,20 +748,48 @@
       if (!overlay) return;
 
       const autoBtn = document.getElementById("btn-auto-rotate");
+      const dismissBtn = document.getElementById("btn-dismiss-rotate");
       const hintEl = document.getElementById("rotate-prompt-hint");
       const mqPortrait = window.matchMedia ? window.matchMedia("(orientation: portrait)") : null;
       const mqCoarse = window.matchMedia ? window.matchMedia("(pointer: coarse)") : null;
+      let userDismissedForPortrait = false;
 
       const isMobileOrTablet = () =>
         (mqCoarse && mqCoarse.matches) ||
         navigator.maxTouchPoints > 0 ||
         /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
-      const isPortrait = () =>
-        mqPortrait ? mqPortrait.matches : window.innerHeight > window.innerWidth;
+      // Use actual viewport dimensions so landscape viewports are never blocked by stale media queries
+      const isPortrait = () => window.innerHeight > window.innerWidth;
+
+      const canAttemptLock =
+        Boolean(screen.orientation && typeof screen.orientation.lock === "function") &&
+        !/iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      if (autoBtn && !canAttemptLock) {
+        autoBtn.classList.add("hidden");
+      }
+
+      const update = () => {
+        const portrait = isPortrait();
+        if (!portrait) {
+          userDismissedForPortrait = false;
+          overlay.classList.add("hidden");
+          if (hintEl) hintEl.classList.add("hidden");
+          return;
+        }
+        if (isMobileOrTablet() && !userDismissedForPortrait) {
+          overlay.classList.remove("hidden");
+        } else {
+          overlay.classList.add("hidden");
+        }
+      };
 
       const tryAutoLandscape = async (fromUserGesture = false) => {
-        if (!isMobileOrTablet()) return false;
+        if (!isMobileOrTablet() || !canAttemptLock) {
+          update();
+          return false;
+        }
         let locked = false;
         try {
           if (fromUserGesture) {
@@ -775,28 +803,17 @@
               }
             }
           }
-          if (screen.orientation && typeof screen.orientation.lock === "function") {
-            await screen.orientation.lock("landscape");
-            locked = true;
-          }
+          await screen.orientation.lock("landscape");
+          locked = true;
         } catch (err) {
           locked = false;
         }
-        if (!locked && fromUserGesture && hintEl) {
-          hintEl.textContent = "当前浏览器不支持自动锁屏，请开启系统“自动旋转”并横置设备";
+        update();
+        if (!locked && fromUserGesture && isPortrait() && hintEl) {
+          hintEl.textContent = "该浏览器限制网页自动旋转，请直接横置手机即可";
           hintEl.classList.remove("hidden");
         }
-        update();
         return locked;
-      };
-
-      const update = () => {
-        if (isMobileOrTablet() && isPortrait()) {
-          overlay.classList.remove("hidden");
-        } else {
-          overlay.classList.add("hidden");
-          if (hintEl) hintEl.classList.add("hidden");
-        }
       };
 
       if (autoBtn) {
@@ -806,16 +823,30 @@
         });
       }
 
+      if (dismissBtn) {
+        dismissBtn.addEventListener("click", () => {
+          PK.audio.click();
+          userDismissedForPortrait = true;
+          overlay.classList.add("hidden");
+        });
+      }
+
       update();
       if (isMobileOrTablet() && isPortrait()) {
         tryAutoLandscape(false);
       }
 
       window.addEventListener("resize", update);
+      window.addEventListener("focus", update);
+      document.addEventListener("visibilitychange", update);
       window.addEventListener("orientationchange", () => {
         update();
         setTimeout(update, 120);
+        setTimeout(update, 350);
       });
+      if (screen.orientation && screen.orientation.addEventListener) {
+        screen.orientation.addEventListener("change", update);
+      }
       if (mqPortrait) {
         if (mqPortrait.addEventListener) {
           mqPortrait.addEventListener("change", update);
