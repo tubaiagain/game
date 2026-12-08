@@ -1,3 +1,9 @@
+/* 1. Prevent mobile browsers (Safari/Quark) from auto-inflating fonts on landscape rotation */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 :root {
   --bg-page: #13111c;
   --frame-border: #2f263d;
@@ -7,7 +13,34 @@
   --panel-cream: #fff7e2;
   --panel-dark: #251f33;
   --gold: #ffd43b;
+
+  /* Global font-size tokens (Desktop default) */
+  --font-title: 22px;
+  --font-btn: 16px;
+  --font-dialog: 16px;
+  --font-list: 14px;
+  --font-hud: 13px;
+  --font-badge: 11px;
 }
+
+/* Mobile landscape responsive font tokens */
+@media screen and (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --font-title: clamp(16px, 4.5vh, 20px);
+    --font-btn: clamp(13px, 3.8vh, 15px);
+    --font-dialog: clamp(13px, 3.6vh, 15px);
+    --font-list: clamp(12px, 3.3vh, 13px);
+    --font-hud: clamp(11px, 3vh, 12px);
+    --font-badge: 10px;
+  }
+}
+
+.modal-title { font-size: var(--font-title); font-weight: 700; }
+.menu-btn    { font-size: var(--font-btn); }
+.dialog-text { font-size: var(--font-dialog); line-height: 1.45; }
+.item-desc   { font-size: var(--font-list); line-height: 1.35; }
+.hud-value   { font-size: var(--font-hud); font-variant-numeric: tabular-nums; }
+.item-count  { font-size: var(--font-badge); }
 
 * {
   box-sizing: border-box;
