@@ -21,6 +21,7 @@
     }
 
     async init() {
+      this.setupShellAspect();
       this.setupOrientationPrompt();
       await PK.assets.loadAll();
       try {
@@ -746,6 +747,38 @@
       }
 
       requestAnimationFrame((t) => this.loop(t));
+    }
+
+    setupShellAspect() {
+      const appEl = document.getElementById("app");
+      const shell = document.querySelector(".game-shell");
+      if (!appEl || !shell) return;
+
+      const TARGET_RATIO = 640 / 384;
+      const sync = () => {
+        const cs = getComputedStyle(appEl);
+        const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+        const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+        const availW = Math.max(240, appEl.clientWidth - padX);
+        const availH = Math.max(180, appEl.clientHeight - padY);
+
+        let w = Math.min(1140, availW);
+        let h = w / TARGET_RATIO;
+        if (h > Math.min(684, availH)) {
+          h = Math.min(684, availH);
+          w = h * TARGET_RATIO;
+        }
+        shell.style.width = `${Math.floor(w)}px`;
+        shell.style.height = `${Math.floor(h)}px`;
+      };
+
+      sync();
+      window.addEventListener("resize", sync);
+      window.addEventListener("orientationchange", () => {
+        sync();
+        setTimeout(sync, 120);
+        setTimeout(sync, 350);
+      });
     }
 
     setupOrientationPrompt() {
