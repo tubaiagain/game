@@ -213,9 +213,8 @@ body {
 
 .hud-top-left {
   top: 10px;
-  top: max(10px, env(safe-area-inset-top));
-  left: 10px;
-  left: max(12px, env(safe-area-inset-left));
+  left: 12px;
+  left: max(12px, min(env(safe-area-inset-left), 44px));
   align-items: flex-start;
 }
 
@@ -419,7 +418,6 @@ body {
 .hud-top-center {
   position: absolute;
   top: 10px;
-  top: max(10px, env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
@@ -438,16 +436,14 @@ body {
 
 .hud-top-right {
   top: 10px;
-  top: max(10px, env(safe-area-inset-top));
-  right: 10px;
-  right: max(12px, env(safe-area-inset-right));
+  right: 12px;
+  right: max(12px, min(env(safe-area-inset-right), 44px));
 }
 
 .hud-bottom-right {
-  right: 14px;
-  right: max(12px, env(safe-area-inset-right));
-  bottom: 14px;
-  bottom: max(8px, env(safe-area-inset-bottom));
+  right: 12px;
+  right: max(12px, min(env(safe-area-inset-right), 44px));
+  bottom: 12px;
   flex-direction: column;
   align-items: flex-end;
 }
@@ -582,10 +578,9 @@ body {
 
 /* Bottom-Left 4-Way D-Pad */
 .hud-bottom-left {
-  left: 14px;
-  left: max(12px, env(safe-area-inset-left));
-  bottom: 14px;
-  bottom: max(8px, env(safe-area-inset-bottom));
+  left: 12px;
+  left: max(12px, min(env(safe-area-inset-left), 44px));
+  bottom: 12px;
 }
 
 .dpad {
