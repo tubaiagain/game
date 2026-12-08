@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>宠物王国 · 复古像素冒险RPG</title>
+    <link rel="stylesheet" href="styles/main.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div class="game-shell">
+        <!-- Loading Curtain -->
+        <div id="loading-screen" class="loading-curtain">
+          <div class="loading-box">
+            <div class="loading-title">宠物王国 · 怀旧像素版</div>
+            <div class="loading-sub">正在载入 16-bit 像素精灵与地图资源…</div>
+          </div>
+        </div>
+
+        <!-- 1. OVERWORLD EXPLORATION SCREEN -->
+        <section id="overworld-screen" class="screen">
+          <canvas id="overworld-canvas"></canvas>
+
+          <!-- Top-Left: Lead Pet Badge + Expand Button on Right -->
+          <div class="hud-corner hud-top-left">
+            <div class="hud-left-col">
+              <div class="hud-left-bar">
+                <button id="hud-lead-badge" class="lead-badge" title="点击打开宠物队伍与状态面板">
+                  <img id="hud-lead-img" src="assets/pets/p01_front.png" alt="出战宠物" />
+                  <div class="lead-badge-info">
+                    <div id="hud-lead-name" class="lead-name">蒲公球 Lv.5</div>
+                    <div class="mini-hp-track"><div id="hud-lead-hp" class="mini-hp-fill"></div></div>
+                  </div>
+                </button>
+                <button id="btn-hud-party-toggle" class="party-toggle-btn" title="展开/收起待命随行宠物">
+                  <span id="hud-party-count" class="party-count-tag">1/6</span>
+                  <span id="hud-party-caret" class="party-caret">▼</span>
+                </button>
+              </div>
+              <div id="hud-party-drawer" class="hud-party-drawer hidden"></div>
+            </div>
+          </div>
+
+          <!-- Top-Center: Zone Name Pill -->
+          <div class="hud-top-center">
+            <div class="zone-center-pill">
+              <span id="hud-zone-name">翠微原野</span>
+            </div>
+          </div>
+
+          <!-- Top-Right Corner Icons: 地图 / 任务 / 商城 / 设置 -->
+          <div class="hud-corner hud-top-right">
+            <button id="btn-hud-map" class="hud-icon-btn" title="区域地图">
+              <span class="hud-ico">🗺️</span>
+              <span class="hud-lbl">地图</span>
+            </button>
+            <button id="btn-hud-quests" class="hud-icon-btn" title="冒险任务">
+              <span id="quest-alert-dot" class="alert-dot hidden"></span>
+              <span class="hud-ico">📜</span>
+              <span class="hud-lbl">任务</span>
+            </button>
+            <button id="btn-hud-shop" class="hud-icon-btn" title="王国商城">
+              <span class="hud-ico">🛒</span>
+              <span class="hud-lbl">商城</span>
+            </button>
+            <button id="btn-hud-settings" class="hud-icon-btn" title="系统设置（保存/图鉴/返回）">
+              <span class="hud-ico">⚙️</span>
+              <span class="hud-lbl">设置</span>
+            </button>
+          </div>
+
+          <!-- Bottom-Left: Resting Wheel Hint (Free Floating Wheel appears at click/drag position) -->
+          <div class="hud-corner hud-bottom-left">
+            <div id="resting-dpad" class="dpad" aria-label="方向轮盘">
+              <button class="dpad-btn up" data-dpad-dir="up" aria-label="上">▲</button>
+              <button class="dpad-btn left" data-dpad-dir="left" aria-label="左">◀</button>
+              <div class="dpad-center"></div>
+              <button class="dpad-btn right" data-dpad-dir="right" aria-label="右">▶</button>
+              <button class="dpad-btn down" data-dpad-dir="down" aria-label="下">▼</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Free-Floating Virtual Wheel (appears at pointerdown location) -->
+          <div id="free-wheel" class="free-wheel hidden" aria-hidden="true">
+            <span class="fw-arrow up">▲</span>
+            <span class="fw-arrow down">▼</span>
+            <span class="fw-arrow left">◀</span>
+            <span class="fw-arrow right">▶</span>
+            <div id="free-wheel-knob" class="free-wheel-knob"></div>
+          </div>
+
+          <!-- Bottom-Right: Upward Mount Drawer + Mount Button ABOVE Bag Button -->
+          <div class="hud-corner hud-bottom-right">
+            <div id="hud-mount-drawer" class="hud-mount-drawer hidden"></div>
+            <button id="btn-hud-mount" class="hud-icon-btn mount-btn" title="展开选择坐骑 / 下骑">
+              <span class="hud-ico">🐢</span>
+              <span class="hud-lbl">坐骑</span>
+            </button>
+            <button id="btn-hud-bag" class="hud-icon-btn bag-btn" title="打开背包与宠物队伍">
+              <span class="hud-ico">🎒</span>
+              <span class="hud-lbl">背包</span>
+            </button>
+          </div>
+
+          <!-- Subtle bottom hint -->
+          <div class="controls-tip">WASD 移动 · 空格/点击 交互路牌/宝箱/NPC · 踩深色灌木草丛遇敌</div>
+        </section>
+
+        <!-- 2. TURN-BASED 3-COLUMN BATTLE SCREEN -->
+        <section id="battle-screen" class="screen hidden">
+          <!-- Left Column: Dual Info Cards -->
+          <aside class="battle-left">
+            <div id="enemy-info-card" class="info-card enemy-card"></div>
+            <div class="vs-divider">
+              <span>VS</span>
+              <button id="battle-quick-catch" class="quick-catch-btn" title="快速投掷封印球">● 快捷捕捉</button>
+            </div>
+            <div id="player-info-card" class="info-card player-card"></div>
+          </aside>
+
+          <!-- Center Column: Split Battle Stage + Green EXP Bar + Beige Parchment Log -->
+          <main class="battle-center">
+            <div id="battle-stage" class="battle-stage">
+              <div class="stage-tier-divider"></div>
+
+              <!-- Upper Half: Enemy Side (Right) + Red-Black HP Bar -->
+              <div class="enemy-platform">
+                <div class="sprite-slot enemy-slot">
+                  <img id="enemy-sprite" src="assets/pets/cub_front.png" alt="敌方宠物" />
+                  <div id="capture-ball-anim" class="capture-ball hidden"></div>
+                </div>
+                <div class="ground-bar-box enemy-bar-box">
+                  <div class="bar-track enemy-hp-track">
+                    <div id="enemy-hp-fill" class="bar-fill enemy-hp-fill"></div>
+                  </div>
+                  <div id="enemy-hp-text" class="bar-num">HP 40/40</div>
+                </div>
+              </div>
+
+              <!-- Lower Half: Player Side (Left) + Red-Blue HP/MP Bars -->
+              <div class="player-platform">
+                <div class="sprite-slot player-slot">
+                  <img id="player-sprite" src="assets/pets/antenna_back.png" alt="我方宠物" />
+                </div>
+                <div class="ground-bar-box player-bar-box">
+                  <div class="bar-track player-hp-track">
+                    <div id="player-hp-fill" class="bar-fill player-hp-fill"></div>
+                  </div>
+                  <div id="player-hp-text" class="bar-num">HP 50/50</div>
+                  <div class="bar-track player-mp-track">
+                    <div id="player-mp-fill" class="bar-fill player-mp-fill"></div>
+                  </div>
+                  <div id="player-mp-text" class="bar-num mp">MP 38/38</div>
+                </div>
+              </div>
+
+              <!-- Dynamic Sub-Panel Drawer (Skills / In-Battle Bag / Switch Pet) -->
+              <div id="battle-subpanel" class="battle-subpanel hidden"></div>
+            </div>
+
+            <!-- Green EXP Bar -->
+            <div class="exp-bar-row">
+              <span class="exp-lbl">EXP</span>
+              <div class="exp-track"><div id="player-exp-fill" class="exp-fill"></div></div>
+              <span id="player-exp-text" class="exp-num">EXP 0/100</span>
+            </div>
+
+            <!-- Beige Parchment Battle Log Box -->
+            <div id="battle-log" class="battle-log"></div>
+          </main>
+
+          <!-- Right Column: Prompt + 4 Staggered Outlined Command Buttons -->
+          <aside class="battle-right">
+            <div class="cmd-prompt-box">要做什么？</div>
+            <div class="cmd-stagger-stack">
+              <button id="btn-cmd-fight" class="cmd-btn cmd-fight stagger-left">
+                <span class="cmd-icon"></span>
+                <span class="cmd-label">战斗</span>
+              </button>
+              <button id="btn-cmd-bag" class="cmd-btn cmd-bag stagger-right">
+                <span class="cmd-icon"></span>
+                <span class="cmd-label">道具</span>
+              </button>
+              <button id="btn-cmd-pet" class="cmd-btn cmd-pet stagger-left">
+                <span class="cmd-icon"></span>
+                <span class="cmd-label">宠物</span>
+              </button>
+              <button id="btn-cmd-run" class="cmd-btn cmd-run stagger-right" title="内测版本：必定逃跑成功">
+                <span class="cmd-icon"></span>
+                <span class="cmd-label-wrap">
+                  <span class="cmd-label">逃跑</span>
+                  <span class="cmd-beta-tag">内测必成功</span>
+                </span>
+              </button>
+            </div>
+          </aside>
+        </section>
+
+        <!-- Dialog Box -->
+        <div id="dialog-box" class="dialog-box hidden"></div>
+
+        <!-- Toast Banner -->
+        <div id="toast-banner" class="toast-banner hidden"></div>
+
+        <!-- Modal Overlay -->
+        <div id="modal-overlay" class="modal-overlay hidden">
+          <div id="modal-box" class="modal-box"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ordered scripts: works cleanly on both file:// and http:// -->
+    <script defer src="src/data/elements.js"></script>
+    <script defer src="src/data/skills.js"></script>
+    <script defer src="src/data/items.js"></script>
+    <script defer src="src/data/pets.js"></script>
+    <script defer src="src/data/worldScenes.js"></script>
+    <script defer src="src/data/mapData.js"></script>
+
+    <script defer src="src/engine/audio.js"></script>
+    <script defer src="src/engine/assets.js"></script>
+    <script defer src="src/engine/petSystem.js"></script>
+    <script defer src="src/engine/battleEngine.js"></script>
+    <script defer src="src/engine/saveSystem.js"></script>
+
+    <script defer src="src/ui/overworldRenderer.js"></script>
+    <script defer src="src/ui/battleView.js"></script>
+    <script defer src="src/ui/petPanel.js"></script>
+    <script defer src="src/ui/modals.js"></script>
+    <script defer src="src/ui/main.js"></script>
+  </body>
+</html>
