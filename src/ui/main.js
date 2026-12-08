@@ -747,27 +747,70 @@
       const overlay = document.getElementById("rotate-prompt-overlay");
       if (!overlay) return;
 
+      const autoBtn = document.getElementById("btn-auto-rotate");
+      const hintEl = document.getElementById("rotate-prompt-hint");
       const mqPortrait = window.matchMedia ? window.matchMedia("(orientation: portrait)") : null;
       const mqCoarse = window.matchMedia ? window.matchMedia("(pointer: coarse)") : null;
 
+      const isMobileOrTablet = () =>
+        (mqCoarse && mqCoarse.matches) ||
+        navigator.maxTouchPoints > 0 ||
+        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+      const isPortrait = () =>
+        mqPortrait ? mqPortrait.matches : window.innerHeight > window.innerWidth;
+
+      const tryAutoLandscape = async (fromUserGesture = false) => {
+        if (!isMobileOrTablet()) return false;
+        let locked = false;
+        try {
+          if (fromUserGesture) {
+            const docEl = document.documentElement;
+            const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+            if (!fsEl) {
+              if (docEl.requestFullscreen) {
+                await docEl.requestFullscreen();
+              } else if (docEl.webkitRequestFullscreen) {
+                await docEl.webkitRequestFullscreen();
+              }
+            }
+          }
+          if (screen.orientation && typeof screen.orientation.lock === "function") {
+            await screen.orientation.lock("landscape");
+            locked = true;
+          }
+        } catch (err) {
+          locked = false;
+        }
+        if (!locked && fromUserGesture && hintEl) {
+          hintEl.textContent = "当前浏览器不支持自动锁屏，请开启系统“自动旋转”并横置设备";
+          hintEl.classList.remove("hidden");
+        }
+        update();
+        return locked;
+      };
+
       const update = () => {
-        const isMobileOrTablet =
-          (mqCoarse && mqCoarse.matches) ||
-          navigator.maxTouchPoints > 0 ||
-          /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-
-        const isPortrait = mqPortrait
-          ? mqPortrait.matches
-          : window.innerHeight > window.innerWidth;
-
-        if (isMobileOrTablet && isPortrait) {
+        if (isMobileOrTablet() && isPortrait()) {
           overlay.classList.remove("hidden");
         } else {
           overlay.classList.add("hidden");
+          if (hintEl) hintEl.classList.add("hidden");
         }
       };
 
+      if (autoBtn) {
+        autoBtn.addEventListener("click", () => {
+          PK.audio.click();
+          tryAutoLandscape(true);
+        });
+      }
+
       update();
+      if (isMobileOrTablet() && isPortrait()) {
+        tryAutoLandscape(false);
+      }
+
       window.addEventListener("resize", update);
       window.addEventListener("orientationchange", () => {
         update();
