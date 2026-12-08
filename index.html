@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>宠物王国 · 复古像素冒险RPG</title>
-    <link rel="stylesheet" href="styles/main.css?v=20261208e" />
+    <link rel="stylesheet" href="styles/main.css?v=20261208f" />
   </head>
   <body>
     <div id="app">
@@ -73,7 +73,7 @@
             </button>
           </div>
 
-          <!-- Bottom-Left: Resting Wheel Hint (Free Floating Wheel appears at click/drag position) -->
+          <!-- Bottom-Left: Fixed D-Pad -->
           <div class="hud-corner hud-bottom-left">
             <div id="resting-dpad" class="dpad" aria-label="方向轮盘">
               <button class="dpad-btn up" data-dpad-dir="up" aria-label="上">▲</button>
@@ -82,15 +82,6 @@
               <button class="dpad-btn right" data-dpad-dir="right" aria-label="右">▶</button>
               <button class="dpad-btn down" data-dpad-dir="down" aria-label="下">▼</button>
             </div>
-          </div>
-
-          <!-- Dynamic Free-Floating Virtual Wheel (appears at pointerdown location) -->
-          <div id="free-wheel" class="free-wheel hidden" aria-hidden="true">
-            <span class="fw-arrow up">▲</span>
-            <span class="fw-arrow down">▼</span>
-            <span class="fw-arrow left">◀</span>
-            <span class="fw-arrow right">▶</span>
-            <div id="free-wheel-knob" class="free-wheel-knob"></div>
           </div>
 
           <!-- Bottom-Right: Upward Mount Drawer + Mount Button ABOVE Bag Button -->
@@ -244,6 +235,6 @@
     <script defer src="src/ui/battleView.js?v=20261208c"></script>
     <script defer src="src/ui/petPanel.js?v=20261208c"></script>
     <script defer src="src/ui/modals.js?v=20261208d"></script>
-    <script defer src="src/ui/main.js?v=20261208e"></script>
+    <script defer src="src/ui/main.js?v=20261208f"></script>
   </body>
 </html>

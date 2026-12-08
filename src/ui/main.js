@@ -12,7 +12,6 @@
     constructor() {
       this.mode = "overworld"; // 'overworld' | 'battle'
       this.heldDirs = [];
-      this.wheelDir = null;
       this.justStartedPress = false;
       this.repeatCooldown = 0;
       this.grassStepsWithoutBattle = 0;
@@ -103,119 +102,47 @@
         this.heldDirs = [];
       });
 
-      // Free Floating Virtual Wheel (appears at pointerdown location anywhere on playfield/dpad, auto-detects Up/Down/Left/Right)
-      const owScreen = document.getElementById("overworld-screen");
-      const freeWheel = document.getElementById("free-wheel");
-      const freeKnob = document.getElementById("free-wheel-knob");
-      const shell = document.querySelector(".game-shell");
-
-      let wheelState = null; // { pointerId, startX, startY, maxDist, lastDir }
-
-      const updateWheelVisual = (dx, dy, activeDir) => {
-        const maxR = 34;
-        const dist = Math.hypot(dx, dy);
-        const scale = dist > maxR ? maxR / dist : 1;
-        freeKnob.style.transform = `translate(${Math.round(dx * scale)}px, ${Math.round(dy * scale)}px)`;
-        freeWheel.querySelectorAll(".fw-arrow").forEach((el) => {
-          el.classList.toggle("active", Boolean(activeDir && el.classList.contains(activeDir)));
-        });
-      };
-
-      const endFreeWheel = () => {
-        if (!wheelState) return;
-        wheelState = null;
-        this.wheelDir = null;
-        freeWheel.classList.add("hidden");
-      };
-
-      owScreen.addEventListener("pointerdown", (e) => {
-        if (this.mode !== "overworld" || this.modals.isOpen || this.transitioning) return;
-        if (this.modals.activeDialog) return;
-        // Ignore clicks on corner HUD action buttons (Mount, Bag, Map, Quests, Shop, Settings, Lead Badge, Party Toggle)
-        if (e.target.closest(".hud-top-left, .hud-top-right, .hud-bottom-right")) return;
-
-        const rect = shell.getBoundingClientRect();
-        const cx = Math.max(60, Math.min(rect.width - 60, e.clientX - rect.left));
-        const cy = Math.max(60, Math.min(rect.height - 60, e.clientY - rect.top));
-
-        wheelState = {
-          pointerId: e.pointerId,
-          startX: e.clientX,
-          startY: e.clientY,
-          maxDist: 0,
-          lastDir: null,
+      // Fixed Bottom-Left D-Pad buttons
+      document.querySelectorAll("[data-dpad-dir]").forEach((btn) => {
+        const dir = btn.getAttribute("data-dpad-dir");
+        const startDir = (e) => {
+          e.preventDefault();
+          if (this.mode !== "overworld" || this.modals.isOpen || this.transitioning) return;
+          if (!this.heldDirs.includes(dir)) {
+            this.heldDirs.push(dir);
+            this.justStartedPress = true;
+            this.repeatCooldown = 0;
+          }
+          btn.classList.add("pressed");
         };
+        const stopDir = () => {
+          this.heldDirs = this.heldDirs.filter((d) => d !== dir);
+          btn.classList.remove("pressed");
+        };
+        btn.addEventListener("pointerdown", startDir);
+        btn.addEventListener("pointerup", stopDir);
+        btn.addEventListener("pointercancel", stopDir);
+        btn.addEventListener("pointerleave", stopDir);
+      });
 
-        // If user clicked directly on a resting D-pad button, immediately start that direction too
-        const dpadBtn = e.target.closest("[data-dpad-dir]");
-        if (dpadBtn) {
-          const initialDir = dpadBtn.getAttribute("data-dpad-dir");
-          wheelState.lastDir = initialDir;
-          this.wheelDir = initialDir;
-          this.justStartedPress = true;
-          this.repeatCooldown = 0;
+      // Click on canvas to interact with adjacent NPC / chest / signpost / boss
+      document.getElementById("overworld-canvas").addEventListener("click", (e) => {
+        if (this.mode !== "overworld" || this.modals.isOpen || this.transitioning) return;
+        if (this.modals.activeDialog) {
+          this.modals.advanceDialog();
+          return;
+        }
+        const tilePos = this.renderer.screenToTile(e.clientX, e.clientY);
+        const adj = this.getAdjacentInteractable(tilePos.x, tilePos.y);
+        if (adj) {
+          this.interactWithObject(adj);
         } else {
-          this.wheelDir = null;
-        }
-
-        freeWheel.style.left = `${cx}px`;
-        freeWheel.style.top = `${cy}px`;
-        freeWheel.classList.remove("hidden");
-        updateWheelVisual(0, 0, this.wheelDir);
-      });
-
-      window.addEventListener("pointermove", (e) => {
-        if (!wheelState || e.pointerId !== wheelState.pointerId) return;
-        const dx = e.clientX - wheelState.startX;
-        const dy = e.clientY - wheelState.startY;
-        const dist = Math.hypot(dx, dy);
-        if (dist > wheelState.maxDist) wheelState.maxDist = dist;
-
-        // Relaxed 12px deadzone, then auto-detect 4-way quadrant (Left / Right / Up / Down)
-        let nextDir = null;
-        if (dist >= 12) {
-          if (Math.abs(dx) >= Math.abs(dy)) {
-            nextDir = dx > 0 ? "right" : "left";
-          } else {
-            nextDir = dy > 0 ? "down" : "up";
-          }
-        }
-
-        if (nextDir && nextDir !== wheelState.lastDir) {
-          this.justStartedPress = true;
-          this.repeatCooldown = 0;
-        }
-        wheelState.lastDir = nextDir;
-        this.wheelDir = nextDir;
-        updateWheelVisual(dx, dy, nextDir);
-      });
-
-      window.addEventListener("pointerup", (e) => {
-        if (!wheelState || e.pointerId !== wheelState.pointerId) return;
-        const wasTap = wheelState.maxDist < 10 && !wheelState.lastDir;
-        endFreeWheel();
-        if (wasTap && this.mode === "overworld" && !this.modals.isOpen && !this.transitioning) {
-          if (this.modals.activeDialog) {
-            this.modals.advanceDialog();
-            return;
-          }
-          if (e.target.id === "overworld-canvas") {
-            const tilePos = this.renderer.screenToTile(e.clientX, e.clientY);
-            const adj = this.getAdjacentInteractable(tilePos.x, tilePos.y);
-            if (adj) {
-              this.interactWithObject(adj);
-            } else {
-              const anyAdj = this.getAdjacentInteractable();
-              if (anyAdj && Math.abs(tilePos.x - anyAdj.x) <= 1 && Math.abs(tilePos.y - anyAdj.y) <= 1) {
-                this.interactWithObject(anyAdj);
-              }
-            }
+          const anyAdj = this.getAdjacentInteractable();
+          if (anyAdj && Math.abs(tilePos.x - anyAdj.x) <= 1 && Math.abs(tilePos.y - anyAdj.y) <= 1) {
+            this.interactWithObject(anyAdj);
           }
         }
       });
-
-      window.addEventListener("pointercancel", endFreeWheel);
-      window.addEventListener("blur", endFreeWheel);
 
       // Bottom-Right HUD: Mount (always toggles upward Mount Selector / Switcher) & Bag
       this.mountDrawerOpen = false;
@@ -778,8 +705,8 @@
           this.repeatCooldown = Math.max(0, this.repeatCooldown - dt);
         }
 
-        // Start next step if holding keyboard or free wheel direction
-        const activeInputDir = this.wheelDir || (this.heldDirs.length > 0 ? this.heldDirs[this.heldDirs.length - 1] : null);
+        // Start next step if holding direction
+        const activeInputDir = this.heldDirs.length > 0 ? this.heldDirs[this.heldDirs.length - 1] : null;
         if (
           !this.renderer.moving &&
           !this.transitioning &&

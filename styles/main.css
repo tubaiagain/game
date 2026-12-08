@@ -531,69 +531,6 @@ body {
   background: #ffe08a;
 }
 
-/* Dynamic Free-Floating Virtual Wheel */
-.free-wheel {
-  position: absolute;
-  width: 112px;
-  height: 112px;
-  margin-left: -56px;
-  margin-top: -56px;
-  border-radius: 50%;
-  background: rgba(22, 18, 34, 0.56);
-  border: 2.5px solid rgba(255, 224, 130, 0.72);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-  pointer-events: none;
-  z-index: 15;
-}
-
-.fw-arrow {
-  position: absolute;
-  font-size: 13px;
-  font-weight: 900;
-  color: rgba(255, 248, 224, 0.55);
-  transition: color 0.08s, transform 0.08s;
-}
-
-.fw-arrow.up {
-  top: 6px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-.fw-arrow.down {
-  bottom: 6px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-.fw-arrow.left {
-  left: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-.fw-arrow.right {
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.fw-arrow.active {
-  color: #ffd43b;
-  text-shadow: 0 0 8px rgba(255, 212, 59, 0.85);
-}
-
-.free-wheel-knob {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 40px;
-  height: 40px;
-  margin-left: -20px;
-  margin-top: -20px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff6d6 0%, #e6b84c 100%);
-  border: 2.5px solid #241911;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
-}
-
 .controls-tip {
   position: absolute;
   bottom: 8px;
