@@ -62,6 +62,15 @@ body {
   overflow: hidden;
 }
 
+.game-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1140px;
+  height: 684px;
+  transform-origin: top left;
+}
+
 .screen {
   position: absolute;
   inset: 0;
@@ -2004,19 +2013,6 @@ body {
   }
 }
 
-@media (max-width: 560px) {
-  .local-map-stage {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .retro-btn.map-warp-btn {
-    flex-direction: row;
-    width: 100%;
-    padding: 12px 16px;
-    gap: 10px;
-  }
-}
-
 .local-map-head-left,
 .local-map-head-right {
   display: flex;
@@ -2177,49 +2173,6 @@ body {
   border-radius: 6px;
   font-size: 12px;
   font-weight: 800;
-}
-
-/* Responsive adjustments for narrow windows / mobile screens */
-@media (max-width: 780px) {
-  .hud-top-left {
-    top: 6px;
-    left: 6px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-  }
-  .hud-top-right {
-    top: 6px;
-    right: 6px;
-    gap: 4px;
-  }
-  .hud-icon-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
-  }
-  .hud-ico {
-    font-size: 16px;
-  }
-  .hud-lbl {
-    font-size: 9px;
-  }
-  .controls-tip {
-    display: none;
-  }
-  #battle-screen {
-    grid-template-columns: 28% 49% 23%;
-    gap: 4px;
-    padding: 4px;
-  }
-  .cmd-btn {
-    width: 96%;
-    height: 58px;
-    gap: 4px;
-  }
-  .cmd-label {
-    font-size: 15px;
-  }
 }
 
 /* ================================================================
@@ -2609,15 +2562,6 @@ body {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-@media (max-width: 640px) {
-  .pp-upper-split {
-    grid-template-columns: 1fr;
-  }
-  .pp-stats-cols {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Mobile / Tablet Portrait Orientation Prompt */

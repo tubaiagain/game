@@ -752,24 +752,31 @@
     setupShellAspect() {
       const appEl = document.getElementById("app");
       const shell = document.querySelector(".game-shell");
-      if (!appEl || !shell) return;
+      const stage = document.querySelector(".game-stage");
+      if (!appEl || !shell || !stage) return;
 
-      const TARGET_RATIO = 640 / 384;
+      const BASE_W = 1140;
+      const BASE_H = 684;
+      const TARGET_RATIO = BASE_W / BASE_H;
+      const border = 8; // 4px border on each side
+
       const sync = () => {
         const cs = getComputedStyle(appEl);
         const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
         const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-        const availW = Math.max(240, appEl.clientWidth - padX);
-        const availH = Math.max(180, appEl.clientHeight - padY);
+        const maxInnerW = Math.max(240, appEl.clientWidth - padX - border);
+        const maxInnerH = Math.max(180, appEl.clientHeight - padY - border);
 
-        let w = Math.min(1140, availW);
-        let h = w / TARGET_RATIO;
-        if (h > Math.min(684, availH)) {
-          h = Math.min(684, availH);
-          w = h * TARGET_RATIO;
+        let innerW = Math.min(BASE_W, maxInnerW);
+        let innerH = innerW / TARGET_RATIO;
+        if (innerH > Math.min(BASE_H, maxInnerH)) {
+          innerH = Math.min(BASE_H, maxInnerH);
+          innerW = innerH * TARGET_RATIO;
         }
-        shell.style.width = `${Math.floor(w)}px`;
-        shell.style.height = `${Math.floor(h)}px`;
+        shell.style.width = `${Math.floor(innerW) + border}px`;
+        shell.style.height = `${Math.floor(innerH) + border}px`;
+        const scale = shell.clientWidth / BASE_W;
+        stage.style.transform = `scale(${scale})`;
       };
 
       sync();
