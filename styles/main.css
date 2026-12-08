@@ -26,11 +26,11 @@ html {
 /* Mobile landscape responsive font tokens */
 @media screen and (max-height: 500px) and (orientation: landscape) {
   :root {
-    --font-title: clamp(16px, 4.5vh, 20px);
-    --font-btn: clamp(13px, 3.8vh, 15px);
+    --font-title: clamp(16px, 4.5vh, 22px);
+    --font-btn: clamp(13px, 3.8vh, 16px);
     --font-dialog: clamp(13px, 3.6vh, 15px);
-    --font-list: clamp(12px, 3.3vh, 13px);
-    --font-hud: clamp(11px, 3vh, 12px);
+    --font-list: clamp(12px, 3.3vh, 14px);
+    --font-hud: clamp(11px, 3vh, 13px);
     --font-badge: 10px;
   }
 }
@@ -346,9 +346,10 @@ body {
 }
 
 .lead-name {
-  font-size: 12px;
+  font-size: var(--font-hud);
   font-weight: 800;
   color: #241911;
+  font-variant-numeric: tabular-nums;
 }
 
 .mini-hp-track {
@@ -380,7 +381,7 @@ body {
   color: #fff6d9;
   border: 2px solid #483c63;
   border-radius: 16px;
-  font-size: 12px;
+  font-size: var(--font-hud);
   font-weight: 800;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
 }
@@ -509,7 +510,7 @@ body {
 }
 
 .hud-lbl {
-  font-size: 11px;
+  font-size: var(--font-badge);
   font-weight: 800;
   color: #241911;
 }
@@ -1178,8 +1179,9 @@ body {
   padding: 8px 12px;
   overflow-y: auto;
   box-shadow: inset 0 2px 6px rgba(107, 72, 36, 0.22);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--font-dialog);
+  line-height: 1.45;
+  letter-spacing: 0.5px;
   color: #362211;
 }
 
@@ -1497,7 +1499,7 @@ body {
   background: rgba(20, 15, 32, 0.72);
   color: #ffe878;
   border-radius: 6px;
-  font-size: 9px;
+  font-size: var(--font-badge);
   font-weight: 800;
 }
 
@@ -1505,12 +1507,13 @@ body {
    MODALS, DIALOGS, BUTTONS & TOASTS
    ================================================================ */
 .retro-btn {
+  min-height: 36px;
   padding: 8px 16px;
   border: 2.5px solid #241911;
   border-radius: 10px;
   background: linear-gradient(180deg, #ffe26a 0%, #efb326 100%);
   color: #241911;
-  font-size: 13px;
+  font-size: var(--font-btn);
   font-weight: 900;
   cursor: pointer;
   box-shadow: 0 3px 0 #241911;
@@ -1572,15 +1575,16 @@ body {
 }
 
 .dlg-speaker {
-  font-size: 13px;
+  font-size: var(--font-dialog);
   font-weight: 900;
   color: #a84216;
   margin-bottom: 5px;
 }
 
 .dlg-text {
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: var(--font-dialog);
+  line-height: 1.45;
+  letter-spacing: 0.5px;
   color: #241911;
   min-height: 42px;
 }
@@ -1593,7 +1597,7 @@ body {
 }
 
 .dlg-page {
-  font-size: 11px;
+  font-size: var(--font-badge);
   color: #7d6448;
   font-weight: 700;
 }
@@ -1645,8 +1649,9 @@ body {
   padding: 10px 14px;
   background: linear-gradient(180deg, #ffe27a 0%, #f0bd41 100%);
   border-bottom: 3px solid #2b1d12;
-  font-size: 15px;
-  font-weight: 900;
+  font-size: var(--font-title);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .modal-head.mut-head {
@@ -2696,105 +2701,4 @@ body {
   text-decoration: underline;
   cursor: pointer;
   padding: 2px 6px;
-}
-
-/* Mobile-only UI Scaling (Desktop untouched) */
-body.mobile-ui .hud-top-left {
-  transform: scale(1.7);
-  transform-origin: top left;
-}
-
-body.mobile-ui .hud-top-center {
-  left: 44%;
-}
-
-body.mobile-ui .hud-top-right {
-  transform: scale(1.7);
-  transform-origin: top right;
-}
-
-body.mobile-ui .hud-bottom-left {
-  transform: scale(1.7);
-  transform-origin: bottom left;
-}
-
-body.mobile-ui .hud-bottom-right {
-  transform: scale(1.7);
-  transform-origin: bottom right;
-}
-
-/* Parent .hud-bottom-right is 1.7x -> 1.7 * 0.7647 = 1.3x net scale */
-body.mobile-ui .hud-mount-drawer {
-  transform: scale(0.7647);
-  transform-origin: bottom right;
-}
-
-/* Mobile Battle Left & Center Fonts (1.5x) */
-body.mobile-ui .battle-left .el-chip {
-  font-size: 16.5px;
-}
-body.mobile-ui .battle-left .el-chip.mini {
-  font-size: 15px;
-}
-body.mobile-ui .battle-left .catch-badge {
-  font-size: 16.5px;
-}
-body.mobile-ui .battle-left .pet-title {
-  font-size: 25.5px;
-  line-height: 1.15;
-}
-body.mobile-ui .battle-left .pet-lv {
-  font-size: 21px;
-}
-body.mobile-ui .battle-left .pct-pill {
-  font-size: 18px;
-}
-body.mobile-ui .battle-left .hearts-label,
-body.mobile-ui .battle-left .status-ok,
-body.mobile-ui .battle-left .status-pill,
-body.mobile-ui .battle-left .quick-catch-btn {
-  font-size: 16.5px;
-}
-body.mobile-ui .battle-left .vs-divider {
-  font-size: 21px;
-}
-
-body.mobile-ui .battle-center .bar-num {
-  font-size: 15px;
-}
-body.mobile-ui .battle-center .dmg-popup {
-  font-size: 30px;
-}
-body.mobile-ui .battle-center .dmg-popup.super {
-  font-size: 36px;
-}
-body.mobile-ui .battle-center .exp-lbl,
-body.mobile-ui .battle-center .exp-num {
-  font-size: 16.5px;
-}
-body.mobile-ui .battle-center .battle-log {
-  font-size: 19.5px;
-  line-height: 1.45;
-}
-body.mobile-ui .battle-center .subpanel-head {
-  font-size: 21px;
-}
-body.mobile-ui .battle-center .sub-tab {
-  font-size: 18px;
-}
-
-/* Mobile Dialog Box Fonts (1.5x) */
-body.mobile-ui .dlg-speaker {
-  font-size: 19.5px;
-}
-body.mobile-ui .dlg-text {
-  font-size: 21px;
-  min-height: 62px;
-}
-body.mobile-ui .dlg-page {
-  font-size: 16.5px;
-}
-body.mobile-ui .dialog-box .retro-btn.small {
-  font-size: 18px;
-  padding: 6px 14px;
 }
