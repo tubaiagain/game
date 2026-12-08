@@ -784,6 +784,12 @@
         shell.style.height = `${Math.floor(innerH) + border}px`;
         const scale = shell.clientWidth / BASE_W;
         stage.style.transform = `scale(${scale})`;
+
+        const vpText = `| 窗口 ${window.innerWidth}×${window.innerHeight} · 画面 ${shell.clientWidth}×${shell.clientHeight} (${scale.toFixed(2)}x)`;
+        const hudVp = document.getElementById("hud-viewport-size");
+        if (hudVp) hudVp.textContent = vpText;
+        const setVp = document.getElementById("settings-viewport-info");
+        if (setVp) setVp.textContent = `📐 窗口：${window.innerWidth}×${window.innerHeight} · 画面：${shell.clientWidth}×${shell.clientHeight}（${scale.toFixed(2)}x）`;
       };
 
       sync();
