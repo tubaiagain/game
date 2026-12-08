@@ -1,10 +1,10 @@
-/* 1. 防止移动端横屏时浏览器擅自放大字体 + rem 随短边动态缩放 */
+/* 1. 防止手机旋转到横屏时，Safari / 夸克等浏览器擅自放大字体 */
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  font-size: clamp(12px, 2.6vmin, 18px);
 }
 
+/* 2. 全端平滑缩放体系（以屏幕较短边 vmin 为基准，自动覆盖手机/平板/桌面） */
 :root {
   --bg-page: #13111c;
   --frame-border: #2f263d;
@@ -15,24 +15,81 @@ html {
   --panel-dark: #251f33;
   --gold: #ffd43b;
 
-  /* 统一 rem 字体与间距变量 */
-  --font-title: 1.35rem;
-  --font-btn: 1rem;
-  --font-body: 0.95rem;
-  --font-dialog: var(--font-body);
-  --font-list: 0.9rem;
-  --font-hud: 0.85rem;
-  --font-badge: 0.72rem;
-  --gap-sm: 0.5rem;
-  --gap-md: 1rem;
+  --font-scale: 1; /* 预留全局缩放系数，后续可做“小/中/大”设置 */
+
+  /* 字号变量：clamp(移动端下限, 随屏幕短边平滑缩放, 桌面端上限) */
+  --font-title:  calc(clamp(16px, 3.8vmin, 22px) * var(--font-scale)); /* 弹窗、场景标题 */
+  --font-btn:    calc(clamp(13px, 3.0vmin, 16px) * var(--font-scale)); /* 按钮、页签 */
+  --font-dialog: calc(clamp(13px, 3.0vmin, 16px) * var(--font-scale)); /* 对话框正文、战斗日志 */
+  --font-list:   calc(clamp(12px, 2.6vmin, 14px) * var(--font-scale)); /* 背包、图鉴、技能说明 */
+  --font-hud:    calc(clamp(11px, 2.4vmin, 13px) * var(--font-scale)); /* 血量、区域名、状态栏 */
+  --font-badge:  calc(clamp(10px, 2.0vmin, 11px) * var(--font-scale)); /* 角标、小标签、页码 */
+
+  /* 同步缩放的 UI 尺寸变量（让边框、间距和字号保持协调） */
+  --btn-min-h:   clamp(32px, 7.5vmin, 42px);  /* 按钮最小高度 */
+  --ui-pad:      clamp(8px,  2.2vmin, 16px);  /* 弹窗、对话框内边距 */
+  --ui-gap:      clamp(6px,  1.5vmin, 12px);  /* 菜单项之间的间距 */
+  --font-body:   var(--font-dialog);
+  --gap-sm:      var(--ui-gap);
+  --gap-md:      var(--ui-pad);
 }
 
-.modal-title { font-size: var(--font-title); font-weight: 700; }
-.menu-btn    { font-size: var(--font-btn); }
-.dialog-text { font-size: var(--font-dialog); line-height: 1.45; }
-.item-desc   { font-size: var(--font-list); line-height: 1.35; }
-.hud-value   { font-size: var(--font-hud); font-variant-numeric: tabular-nums; }
-.item-count  { font-size: var(--font-badge); }
+/* 3. 极端矮屏手机横屏（如高度 <= 420px 且带浏览器地址栏）的紧凑微调 */
+@media screen and (max-height: 420px) and (orientation: landscape) {
+  :root {
+    --btn-min-h: 30px;
+    --ui-pad: 6px;
+    --ui-gap: 4px;
+  }
+}
+
+/* 4. 界面元素绑定 */
+.modal-title,
+.modal-head {
+  font-size: var(--font-title);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.menu-btn,
+.retro-btn {
+  font-size: var(--font-btn);
+  min-height: var(--btn-min-h);
+  padding: 0 var(--ui-pad);
+  white-space: nowrap; /* 防止窄屏时按钮文字折成两行 */
+}
+
+.dialog-text,
+.dlg-speaker,
+.dlg-text,
+.battle-log {
+  font-size: var(--font-dialog);
+  line-height: 1.45;
+  letter-spacing: 0.5px;
+}
+
+.item-desc {
+  font-size: var(--font-list);
+  line-height: 1.35;
+}
+
+.hud-value,
+.lead-name,
+.zone-center-pill {
+  font-size: var(--font-hud);
+}
+
+.hud-value,
+.lead-name {
+  font-variant-numeric: tabular-nums; /* 防止血量/等级数字变动时抖动 */
+}
+
+.item-count,
+.hud-lbl,
+.cmd-beta-tag,
+.dlg-page {
+  font-size: var(--font-badge);
+}
 
 * {
   box-sizing: border-box;
@@ -2694,7 +2751,8 @@ body {
   padding: 2px 6px;
 }
 
-/* 1. 移动端 / 触屏设备专属（手指操作：无悬停、点击精度低） */
+/* 5. 按设备交互方式做差异化（不依赖屏幕宽度） */
+/* 触屏设备（手机/平板）：保证点击热区，关闭粘滞 hover */
 @media (hover: none) and (pointer: coarse) {
   #app {
     padding: 0;
@@ -2712,22 +2770,25 @@ body {
     display: none;
   }
   .menu-btn,
-  .retro-btn,
+  .retro-btn {
+    min-height: max(36px, var(--btn-min-h));
+    -webkit-tap-highlight-color: transparent;
+  }
   .hud-icon-btn {
     min-height: 36px;
     min-width: 44px;
   }
 }
 
-/* 2. 桌面端专属（鼠标操作：支持悬停、精度高） */
+/* 桌面端（鼠标）：启用悬停高亮反馈 */
 @media (hover: hover) and (pointer: fine) {
   .virtual-controls {
     display: none;
   }
   .menu-btn:hover,
-  .hud-icon-btn:hover,
-  .retro-btn:hover:not(:disabled) {
-    filter: brightness(1.15);
+  .retro-btn:hover:not(:disabled),
+  .hud-icon-btn:hover {
+    filter: brightness(1.12);
     cursor: pointer;
   }
 }
