@@ -2664,3 +2664,104 @@ body {
   cursor: pointer;
   padding: 2px 6px;
 }
+
+/* Mobile-only UI Scaling (Desktop untouched) */
+body.mobile-ui .hud-top-left {
+  transform: scale(1.7);
+  transform-origin: top left;
+}
+
+body.mobile-ui .hud-top-center {
+  left: 44%;
+}
+
+body.mobile-ui .hud-top-right {
+  transform: scale(1.7);
+  transform-origin: top right;
+}
+
+body.mobile-ui .hud-bottom-left {
+  transform: scale(1.7);
+  transform-origin: bottom left;
+}
+
+body.mobile-ui .hud-bottom-right {
+  transform: scale(1.7);
+  transform-origin: bottom right;
+}
+
+/* Parent .hud-bottom-right is 1.7x -> 1.7 * 0.7647 = 1.3x net scale */
+body.mobile-ui .hud-mount-drawer {
+  transform: scale(0.7647);
+  transform-origin: bottom right;
+}
+
+/* Mobile Battle Left & Center Fonts (1.5x) */
+body.mobile-ui .battle-left .el-chip {
+  font-size: 16.5px;
+}
+body.mobile-ui .battle-left .el-chip.mini {
+  font-size: 15px;
+}
+body.mobile-ui .battle-left .catch-badge {
+  font-size: 16.5px;
+}
+body.mobile-ui .battle-left .pet-title {
+  font-size: 25.5px;
+  line-height: 1.15;
+}
+body.mobile-ui .battle-left .pet-lv {
+  font-size: 21px;
+}
+body.mobile-ui .battle-left .pct-pill {
+  font-size: 18px;
+}
+body.mobile-ui .battle-left .hearts-label,
+body.mobile-ui .battle-left .status-ok,
+body.mobile-ui .battle-left .status-pill,
+body.mobile-ui .battle-left .quick-catch-btn {
+  font-size: 16.5px;
+}
+body.mobile-ui .battle-left .vs-divider {
+  font-size: 21px;
+}
+
+body.mobile-ui .battle-center .bar-num {
+  font-size: 15px;
+}
+body.mobile-ui .battle-center .dmg-popup {
+  font-size: 30px;
+}
+body.mobile-ui .battle-center .dmg-popup.super {
+  font-size: 36px;
+}
+body.mobile-ui .battle-center .exp-lbl,
+body.mobile-ui .battle-center .exp-num {
+  font-size: 16.5px;
+}
+body.mobile-ui .battle-center .battle-log {
+  font-size: 19.5px;
+  line-height: 1.45;
+}
+body.mobile-ui .battle-center .subpanel-head {
+  font-size: 21px;
+}
+body.mobile-ui .battle-center .sub-tab {
+  font-size: 18px;
+}
+
+/* Mobile Dialog Box Fonts (1.5x) */
+body.mobile-ui .dlg-speaker {
+  font-size: 19.5px;
+}
+body.mobile-ui .dlg-text {
+  font-size: 21px;
+  min-height: 62px;
+}
+body.mobile-ui .dlg-page {
+  font-size: 16.5px;
+}
+body.mobile-ui .dialog-box .retro-btn.small {
+  font-size: 18px;
+  padding: 6px 14px;
+}

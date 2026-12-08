@@ -759,8 +759,15 @@
       const BASE_H = 684;
       const TARGET_RATIO = BASE_W / BASE_H;
       const border = 8; // 4px border on each side
+      const mqCoarse = window.matchMedia ? window.matchMedia("(pointer: coarse)") : null;
 
       const sync = () => {
+        const isMobileOrTablet =
+          (mqCoarse && mqCoarse.matches) ||
+          navigator.maxTouchPoints > 0 ||
+          /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        document.body.classList.toggle("mobile-ui", Boolean(isMobileOrTablet));
+
         const cs = getComputedStyle(appEl);
         const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
         const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
