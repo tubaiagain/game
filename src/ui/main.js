@@ -752,6 +752,12 @@
     setupShellAspect() {
       const shell = document.querySelector(".game-shell");
       const updateReadout = () => {
+        if (this.renderer) {
+          this.renderer.syncViewportSize();
+          if (this.state?.player) {
+            this.renderer.updateCamera(this.state.player.x, this.state.player.y);
+          }
+        }
         const w = shell ? shell.clientWidth : window.innerWidth;
         const h = shell ? shell.clientHeight : window.innerHeight;
         const vpText = `| 窗口 ${window.innerWidth}×${window.innerHeight} · 画面 ${w}×${h}`;

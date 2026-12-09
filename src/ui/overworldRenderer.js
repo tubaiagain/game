@@ -2,8 +2,8 @@
   const PK = (global.PetKingdom = global.PetKingdom || {});
 
   const TILE = 32;
-  const VIEW_W = 640; // 20 tiles
-  const VIEW_H = 384; // 12 tiles
+  const BASE_VIEW_W = 640; // fallback 20 tiles
+  const BASE_VIEW_H = 384; // 12 tiles vertically
 
   const DIR_INDEX = { down: 0, up: 1, left: 2, right: 3 };
   const PET_ROW_MAP = {
@@ -19,10 +19,13 @@
   class OverworldRenderer {
     constructor(canvas) {
       this.canvas = canvas;
-      this.canvas.width = VIEW_W;
-      this.canvas.height = VIEW_H;
+      this.viewW = BASE_VIEW_W;
+      this.viewH = BASE_VIEW_H;
+      this.canvas.width = this.viewW;
+      this.canvas.height = this.viewH;
       this.ctx = canvas.getContext("2d");
       this.ctx.imageSmoothingEnabled = false;
+      this.syncViewportSize();
 
       this.moving = false;
       this.moveProgress = 0;
@@ -40,7 +43,33 @@
       this.camY = 0;
     }
 
+    syncViewportSize() {
+      const rect = this.canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const worldW = (PK.MAP_DATA.width || 28) * TILE;
+      const worldH = (PK.MAP_DATA.height || 20) * TILE;
+      const aspect = rect.width / rect.height;
+      let vh = BASE_VIEW_H;
+      let vw = Math.round(vh * aspect);
+      if (vw > worldW) {
+        vw = worldW;
+        vh = Math.max(240, Math.round(vw / aspect));
+      }
+      if (vh > worldH) {
+        vh = worldH;
+        vw = Math.min(worldW, Math.round(vh * aspect));
+      }
+      if (vw !== this.viewW || vh !== this.viewH) {
+        this.viewW = vw;
+        this.viewH = vh;
+        this.canvas.width = vw;
+        this.canvas.height = vh;
+        this.ctx.imageSmoothingEnabled = false;
+      }
+    }
+
     syncSpawn(x, y) {
+      this.syncViewportSize();
       this.moving = false;
       this.moveFrom = { x, y };
       this.moveTo = { x, y };
@@ -175,10 +204,12 @@
     updateCamera(playerTileX, playerTileY) {
       const worldW = PK.MAP_DATA.width * TILE;
       const worldH = PK.MAP_DATA.height * TILE;
-      const targetX = (playerTileX + 0.5) * TILE - VIEW_W / 2;
-      const targetY = (playerTileY + 0.5) * TILE - VIEW_H / 2;
-      this.camX = Math.round(Math.max(0, Math.min(worldW - VIEW_W, targetX)));
-      this.camY = Math.round(Math.max(0, Math.min(worldH - VIEW_H, targetY)));
+      const maxCamX = Math.max(0, worldW - this.viewW);
+      const maxCamY = Math.max(0, worldH - this.viewH);
+      const targetX = (playerTileX + 0.5) * TILE - this.viewW / 2;
+      const targetY = (playerTileY + 0.5) * TILE - this.viewH / 2;
+      this.camX = Math.round(Math.max(0, Math.min(maxCamX, targetX)));
+      this.camY = Math.round(Math.max(0, Math.min(maxCamY, targetY)));
     }
 
     drawTileCell(ctx, col, row, dx, dy) {
@@ -188,15 +219,18 @@
     }
 
     render(timeMs, state, adjacentObject) {
+      this.syncViewportSize();
+      const viewW = this.viewW;
+      const viewH = this.viewH;
       const ctx = this.ctx;
       ctx.imageSmoothingEnabled = false;
-      ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+      ctx.clearRect(0, 0, viewW, viewH);
 
       const animSlow = Math.floor(timeMs / 480) % 2;
       const startCol = Math.max(0, Math.floor(this.camX / TILE));
-      const endCol = Math.min(PK.MAP_DATA.width - 1, Math.ceil((this.camX + VIEW_W) / TILE));
+      const endCol = Math.min(PK.MAP_DATA.width - 1, Math.ceil((this.camX + viewW) / TILE));
       const startRow = Math.max(0, Math.floor(this.camY / TILE));
-      const endRow = Math.min(PK.MAP_DATA.height - 1, Math.ceil((this.camY + VIEW_H) / TILE));
+      const endRow = Math.min(PK.MAP_DATA.height - 1, Math.ceil((this.camY + viewH) / TILE));
 
       // 1. Base Tile Layer
       for (let y = startRow; y <= endRow; y++) {
@@ -623,16 +657,16 @@
         if (p < 0.35) {
           if (Math.floor(p * 24) % 2 === 0) {
             ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
-            ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+            ctx.fillRect(0, 0, viewW, viewH);
           }
         } else {
           const bars = 8;
-          const barH = VIEW_H / bars;
-          const w = Math.min(VIEW_W, ((p - 0.35) / 0.65) * VIEW_W * 1.15);
+          const barH = viewH / bars;
+          const w = Math.min(viewW, ((p - 0.35) / 0.65) * viewW * 1.15);
           ctx.fillStyle = "#161224";
           for (let i = 0; i < bars; i++) {
             if (i % 2 === 0) ctx.fillRect(0, i * barH, w, barH + 1);
-            else ctx.fillRect(VIEW_W - w, i * barH, w, barH + 1);
+            else ctx.fillRect(viewW - w, i * barH, w, barH + 1);
           }
         }
       }
@@ -651,7 +685,7 @@
     drawPromptBubble(ctx, cx, y, text) {
       ctx.font = "bold 10px 'Microsoft YaHei', sans-serif";
       const tw = ctx.measureText(text).width + 12;
-      const rx = Math.max(4, Math.min(VIEW_W - tw - 4, Math.round(cx - tw / 2)));
+      const rx = Math.max(4, Math.min(this.viewW - tw - 4, Math.round(cx - tw / 2)));
       const ry = Math.max(4, Math.round(y - 14));
       ctx.fillStyle = "#fff8dc";
       ctx.fillRect(rx, ry, Math.round(tw), 15);
@@ -665,21 +699,8 @@
 
     screenToTile(clientX, clientY) {
       const rect = this.canvas.getBoundingClientRect();
-      const canvasRatio = VIEW_W / VIEW_H;
-      const boxRatio = rect.width / rect.height;
-      let drawW = rect.width;
-      let drawH = rect.height;
-      let offsetX = 0;
-      let offsetY = 0;
-      if (boxRatio > canvasRatio) {
-        drawW = rect.height * canvasRatio;
-        offsetX = (rect.width - drawW) / 2;
-      } else if (boxRatio < canvasRatio) {
-        drawH = rect.width / canvasRatio;
-        offsetY = (rect.height - drawH) / 2;
-      }
-      const vx = ((clientX - rect.left - offsetX) / drawW) * VIEW_W;
-      const vy = ((clientY - rect.top - offsetY) / drawH) * VIEW_H;
+      const vx = ((clientX - rect.left) / rect.width) * this.viewW;
+      const vy = ((clientY - rect.top) / rect.height) * this.viewH;
       return {
         x: Math.floor((vx + this.camX) / TILE),
         y: Math.floor((vy + this.camY) / TILE),
